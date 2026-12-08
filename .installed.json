@@ -1,0 +1,39 @@
+{
+  "format": "ecogrid-custom-v1",
+  "upstream": "https://github.com/markfulton/ai-employees",
+  "upstream_installed": false,
+  "employees": [
+    {
+      "name": "ATLAS",
+      "routine": "worker.py"
+    },
+    {
+      "name": "PULSE",
+      "routine": "worker.py"
+    },
+    {
+      "name": "SENTINEL",
+      "routine": "worker.py"
+    },
+    {
+      "name": "ORACLE",
+      "routine": "worker.py"
+    },
+    {
+      "name": "ECONOVA",
+      "routine": "worker.py"
+    },
+    {
+      "name": "CARBON",
+      "routine": "worker.py"
+    },
+    {
+      "name": "OPTIMA",
+      "routine": "worker.py"
+    },
+    {
+      "name": "VISION",
+      "routine": "worker.py"
+    }
+  ]
+}
