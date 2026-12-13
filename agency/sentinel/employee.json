@@ -1,0 +1,25 @@
+{
+  "schema": "ai-employee/1",
+  "slug": "sentinel",
+  "name": "SENTINEL",
+  "role": "Energy Waste Detection Agent",
+  "version": "1.0.0",
+  "standard": "1.5",
+  "origin": "custom-authored for EcoGrid AI following the markfulton/ai-employees standard (no upstream kit exists for this role)",
+  "repository": "https://github.com/markfulton/ai-employees",
+  "license": "MIT",
+  "reports_to": "ATLAS",
+  "runtime": {
+    "python_entrypoint": "ecogrid.agents.run_sentinel",
+    "executed_by": "worker.py via ecogrid.engine.execute",
+    "output_kind": "anomaly_report"
+  },
+  "capabilities": {
+    "data.read": "SQLite readings table",
+    "report.write": "outputs/reports tables",
+    "notify": "ATLAS ledger + daily email"
+  },
+  "routines": [
+    "sentinel-anomaly-scan"
+  ]
+}
