@@ -1,4 +1,10 @@
 .env
-*.db*
+*.db
+*.db-wal
+*.db-shm
+data/*.db*
 __pycache__/
-credentials.json
+.venv/
+.pytest_cache/
+*.json.key
+service-account*.json

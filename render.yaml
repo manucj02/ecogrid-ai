@@ -1,0 +1,19 @@
+# Render blueprint. NOTE: a persistent disk requires a paid instance type; free instances sleep and lose local files.
+services:
+  - type: web
+    name: ecogrid-ai
+    runtime: docker
+    plan: starter
+    healthCheckPath: /_stcore/health
+    disk: { name: ecogrid-data, mountPath: /data, sizeGB: 1 }
+    envVars:
+      - { key: DB_PATH, value: /data/ecogrid.db }
+      - { key: BOSS_USER, value: boss }
+      - { key: BOSS_PASSWORD, sync: false }
+      - { key: PUBLIC_URL, sync: false }
+      - { key: SHEET_ID, sync: false }
+      - { key: GOOGLE_SERVICE_ACCOUNT_JSON, sync: false }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASSWORD, sync: false }
+      - { key: BOSS_EMAIL, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }
