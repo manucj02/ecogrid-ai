@@ -20,7 +20,7 @@ Legend: ✅ **Verified** here by automated test or a real local run · 🟡 **Im
 | Secrets not in git | ✅ | `.env` ignored; scan before pushing: `git grep -iE "(api_key|password)=\S{8,}"` |
 | Google Sheets sync | 🟡 | code + ledger-structure test; no live write verified (needs service account) |
 | Daily email delivery | 🟡 | scheduling/dedupe/retry tested with mocked SMTP; **no real email sent** |
-| Public URL | ✅ (partial) | https://ecogrid-ai-production.up.railway.app — login page loads, health check returns ok, worker started (Railway logs, 2026-12-13). Dashboard behind login not yet checked by me; Sheets/email not configured |
+| Public URL | ✅ | https://ecogrid-ai-production.up.railway.app (Railway, volume at /data). Verified 2026-12-13 by signing in as boss in the browser: SYNTHETIC sample loaded (5,760 rows), full audit T-0001 assigned to ATLAS; ATLAS created 7 subtasks and all 8 tasks reached Completed on the live worker. Reports page loads. Sheets and email not yet configured |
 | Docker image | ⏳ | Dockerfile written; not built (no Docker daemon in sandbox) |
 | GitHub repo `jinosojan09-oss/ecogrid-ai` | ⏳ | GitHub access in the build session was invalid; repo is committed locally, push steps in SETUP_GUIDE |
 | Lecturer approval | ✅ (per student) | Confirmed by the student in chat on 2026-12-09; the PDF line is left blank for the lecturer's real signature — not filled in |
