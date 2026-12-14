@@ -135,7 +135,9 @@ def answer(msg, agent="ATLAS"):
         if cur.empty:
             lm = df["ts"].dt.strftime("%Y-%m").max(); l = df[df["ts"].dt.strftime("%Y-%m") == lm]
             return f"No readings for this month ({mon}). Latest month in the data, {lm}: **{energy.cost_eur(l):,.2f} EUR**. Whole dataset: {energy.cost_eur(df):,.2f} EUR (tariff coverage {100 * df['tariff'].notna().mean():.0f}%).", f"dataset {ds['id']}"
-        return f"Estimated expenditure for {mon}: **{energy.cost_eur(cur):,.2f} EUR** (consumption x stored tariff).", f"dataset {ds['id']}"
+        return (f"Estimated expenditure for {mon}: **{energy.cost_eur(cur):,.2f} EUR** (consumption x stored tariff). "
+                f"Whole dataset ({df['ts'].min():%Y-%m-%d} to {df['ts'].max():%Y-%m-%d}): **{energy.cost_eur(df):,.2f} EUR** (tariff coverage {100 * df['tariff'].notna().mean():.0f}%)."
+                + (" _Dataset is SYNTHETIC demo data._" if ds["is_synthetic"] else "")), f"dataset {ds['id']}"
     if re.search(r"carbon|co2|emission|footprint", m):
         if df.empty or not df["emission_factor"].notna().any(): return "No readings with emission factors are stored, so I cannot state a carbon footprint.", ""
         c = db.q("SELECT DISTINCT factor_source FROM carbon_calcs WHERE dataset_id=?", (ds["id"],)); src = "; ".join(x["factor_source"] for x in c) or "; ".join(sorted(set(df["factor_source"]))[:3])
