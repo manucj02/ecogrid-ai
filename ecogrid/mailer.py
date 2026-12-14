@@ -1,4 +1,6 @@
-"""Daily email via SMTP (Gmail app password). Logged, retried, duplicate-proof, plus manual test email."""
+"""Daily email via SMTP (Gmail app password, or any provider such as Brevo). Logged, retried, duplicate-proof, plus manual test email.
+
+Port 465 uses SSL; any other port (e.g. 587) uses STARTTLS. SMTP_FROM sets the visible sender (defaults to SMTP_USER)."""
 import re, smtplib, datetime as dt
 from email.message import EmailMessage
 from html import escape
@@ -25,10 +27,16 @@ def md_to_html(md):
 
 def _smtp_send(subject, md, to):
     msg = EmailMessage()
-    msg["Subject"], msg["From"], msg["To"] = subject, config.env("SMTP_USER"), to
+    msg["Subject"], msg["From"], msg["To"] = subject, config.env("SMTP_FROM") or config.env("SMTP_USER"), to
     msg.set_content(md)
     msg.add_alternative(md_to_html(md), subtype="html")
-    with smtplib.SMTP_SSL(config.env("SMTP_HOST", "smtp.gmail.com"), int(config.env("SMTP_PORT", "465")), timeout=30) as s:
+    host, port = config.env("SMTP_HOST", "smtp.gmail.com"), int(config.env("SMTP_PORT", "465"))
+    if port == 465:
+        s = smtplib.SMTP_SSL(host, port, timeout=30)
+    else:
+        s = smtplib.SMTP(host, port, timeout=30)
+        s.ehlo(); s.starttls(); s.ehlo()
+    with s:
         s.login(config.env("SMTP_USER"), config.env("SMTP_PASSWORD"))
         s.send_message(msg)
 

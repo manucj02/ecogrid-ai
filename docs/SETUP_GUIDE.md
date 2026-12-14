@@ -47,3 +47,10 @@ https://console.anthropic.com → API keys (billing/credits required; a Claude c
 4. In Railway → service → Variables, set `SHEET_WEBHOOK_URL` (that URL) and `SHEET_WEBHOOK_TOKEN` (the same secret).
 5. In the dashboard open **System → Sync ledger now**, then **Verify sheet matches database**.
 The secret in the script and in Railway must match; without it the web app refuses every request.
+
+## Free email option if Gmail app passwords are unavailable: Brevo SMTP
+1. Create a free Brevo account (brevo.com) and confirm your email.
+2. Settings (gear) → **Senders, Domains & Dedicated IPs** → add and verify the address you want as the sender (click the link Brevo emails you).
+3. Settings → **SMTP & API** → **SMTP** tab → note the **Login**, then **Generate a new SMTP key** (an SMTP key, not an API key).
+4. Railway Variables: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER` = the Brevo SMTP login, `SMTP_PASSWORD` = the SMTP key, `SMTP_FROM` = your verified sender address, `BOSS_EMAIL` = where reports go.
+5. System page → **Send test email now**.
