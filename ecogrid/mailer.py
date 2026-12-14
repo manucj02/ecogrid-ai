@@ -1,7 +1,10 @@
-"""Daily email via SMTP (Gmail app password, or any provider such as Brevo). Logged, retried, duplicate-proof, plus manual test email.
+"""Daily email. Logged, retried, duplicate-proof, plus manual test email.
 
-Port 465 uses SSL; any other port (e.g. 587) uses STARTTLS. SMTP_FROM sets the visible sender (defaults to SMTP_USER)."""
-import re, smtplib, datetime as dt
+Two transports:
+  1. Brevo HTTPS API (BREVO_API_KEY): needed on hosts that block SMTP ports, e.g. Railway Free/Trial/Hobby plans.
+  2. SMTP (Gmail app password, or any provider): port 465 uses SSL, any other port (e.g. 587) uses STARTTLS.
+SMTP_FROM sets the visible sender (defaults to SMTP_USER). The API key wins when both are set."""
+import re, json, smtplib, urllib.request, urllib.error, datetime as dt
 from email.message import EmailMessage
 from html import escape
 from . import db, config, reports
@@ -9,8 +12,14 @@ from . import db, config, reports
 MAX_ATTEMPTS = 5
 
 
+def transport():
+    if config.env("BREVO_API_KEY") and config.env("SMTP_FROM"): return "brevo_api"
+    if config.env("SMTP_USER") and config.env("SMTP_PASSWORD"): return "smtp"
+    return ""
+
+
 def configured():
-    return bool(config.env("SMTP_USER") and config.env("SMTP_PASSWORD") and config.env("BOSS_EMAIL"))
+    return bool(transport() and config.env("BOSS_EMAIL"))
 
 
 def md_to_html(md):
@@ -25,7 +34,21 @@ def md_to_html(md):
     return "<div style='font-family:Arial,sans-serif;max-width:760px'>" + "\n".join(out) + "</div>"
 
 
+def _api_send(subject, md, to):
+    body = {"sender": {"email": config.env("SMTP_FROM"), "name": config.env("MAIL_FROM_NAME", "EcoGrid AI")},
+            "to": [{"email": to}], "subject": subject, "htmlContent": md_to_html(md)}
+    req = urllib.request.Request("https://api.brevo.com/v3/smtp/email", data=json.dumps(body).encode(), method="POST",
+                                 headers={"api-key": config.env("BREVO_API_KEY"), "content-type": "application/json", "accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            r.read()
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Brevo API {e.code}: {e.read().decode(errors='replace')[:200]}")
+
+
 def _smtp_send(subject, md, to):
+    if transport() == "brevo_api":
+        return _api_send(subject, md, to)
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = subject, config.env("SMTP_FROM") or config.env("SMTP_USER"), to
     msg.set_content(md)
@@ -75,7 +98,7 @@ def send_daily(report_date=None):
 def send_test():
     """Manual test email (not deduplicated). Returns (ok, message)."""
     if not configured():
-        return False, "Email not configured: set SMTP_USER, SMTP_PASSWORD and BOSS_EMAIL"
+        return False, "Email not configured: set BREVO_API_KEY + SMTP_FROM (or SMTP_USER + SMTP_PASSWORD) and BOSS_EMAIL"
     to = config.env("BOSS_EMAIL"); subj = f"EcoGrid AI test email {db.now()}"
     eid = db.q1("SELECT 1")  # noqa
     log = db.ex("INSERT INTO email_logs(kind,report_date,recipient,subject,status,attempts,created_at) VALUES('test',?,?,?,'sending',1,?)", (db.today(), to, subj, db.now()))

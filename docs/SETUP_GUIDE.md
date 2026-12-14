@@ -54,3 +54,9 @@ The secret in the script and in Railway must match; without it the web app refus
 3. Settings → **SMTP & API** → **SMTP** tab → note the **Login**, then **Generate a new SMTP key** (an SMTP key, not an API key).
 4. Railway Variables: `SMTP_HOST=smtp-relay.brevo.com`, `SMTP_PORT=587`, `SMTP_USER` = the Brevo SMTP login, `SMTP_PASSWORD` = the SMTP key, `SMTP_FROM` = your verified sender address, `BOSS_EMAIL` = where reports go.
 5. System page → **Send test email now**.
+
+## Email on Railway Free/Trial/Hobby (Brevo HTTPS API)
+Railway disables outbound SMTP (ports 25/465/587) on these plans, so SMTP times out. Use Brevo's HTTPS API instead:
+1. Brevo -> top-right menu -> SMTP & API -> **API keys** tab -> Generate a new API key (this is NOT the SMTP key).
+2. Railway -> your service -> Variables: add `BREVO_API_KEY` (the key). `SMTP_FROM` must be your verified Brevo sender and `BOSS_EMAIL` the recipient.
+3. Redeploy, then System page -> Send test email now. Never paste the key into chat or GitHub.
