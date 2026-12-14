@@ -58,7 +58,7 @@ s = base("System architecture");
 [["Google Sheets ledger", 2.6], ["Gmail SMTP daily report", 6.7], ["LLM (optional narrative)", 10.4]].forEach(([t, x]) => { s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x - 2, y: 4.8, w: 3.6, h: 1.1, fill: { color: EM }, rectRadius: 0.1 }); s.addText(t, { x: x - 2, y: 4.8, w: 3.6, h: 1.1, align: "center", valign: "middle", color: WH, bold: true, fontSize: 16, fontFace: F.b, isTextBox: true }); });
 s.addText("Dashboard and worker are separate processes sharing the database; the worker runs 24/7", { x: 0.6, y: 6.3, w: 12, h: 0.5, fontFace: F.b, fontSize: 16, color: CH, margin: 0, isTextBox: true });
 // 9 stack
-s = base("Technology stack"); bullets(s, ["Python 3.12, Streamlit, Plotly", "pandas, NumPy, scikit-learn (forecasting, validation)", "SQLite (WAL) with persistent volume", "Google Sheets API (gspread), Gmail SMTP", "Anthropic/OpenAI API (optional, configurable)", "AI Employees framework (markfulton/ai-employees)", "Docker, GitHub, Railway", "pytest: 29 tests"], { w: 12 });
+s = base("Technology stack"); bullets(s, ["Python 3.12, Streamlit, Plotly", "pandas, NumPy, scikit-learn (forecasting, validation)", "SQLite (WAL) with persistent volume", "Google Sheets (Apps Script webhook or API), Brevo email API / SMTP", "Anthropic/OpenAI API (optional, configurable)", "AI Employees framework (markfulton/ai-employees)", "Docker, GitHub, Railway", "pytest: 34 tests"], { w: 12 });
 // 10 dashboard
 s = base("Boss Command Center"); bullets(s, ["Secure login (scrypt, lockout)", "Overview KPIs from stored data", "Assign task, live board, reports, chat, employee cards"], { w: 4.8 }); shot(s, "task_board", 5.6, 1.6, 7.1, 4.9);
 // 11 sheets
@@ -68,9 +68,9 @@ s = base("Automated email reporting"); bullets(s, ["ATLAS daily report at 18:00 
 // 13 chat
 s = base("AI chat and energy analytics"); bullets(s, ["Answers from stored records, with task-ID sources", "Creates tasks from natural language", "Says so when data is missing", "Forecasts validated walk-forward; anomalies by robust z-score"], { w: 5.2 }); shot(s, "chat", 6.1, 1.6, 6.6, 4.9);
 // 14 deployment & testing
-s = base("Deployment and testing"); bullets(s, ["Docker + Railway (volume at /data)", "29 automated tests pass, including a full ATLAS pipeline and UI smoke test", "Live local run: worker completed audit with dashboard idle; data survived restart", "Public URL, live Sheet and real emails: verified by the student after deployment (see acceptance status)"], { w: 12 });
+s = base("Deployment and testing"); bullets(s, ["Live on Railway: https://ecogrid-ai-production.up.railway.app (volume at /data, auto-deploys from GitHub)", "34 automated tests pass, including a full ATLAS pipeline", "Verified live on 14 Dec 2026: audit completed by the worker, chat created and ran a task, Sheet matches database, test email received", "Data and chat history survived redeploys; first daily email delivered by the scheduler retry"], { w: 12 });
 // 15 challenges
-s = base("Challenges and future improvements"); bullets(s, ["Upstream framework has no energy roles: ATLAS installed officially, specialists custom to its standard", "Free hosting tiers lack persistent storage and sleep", "Future: PostgreSQL, weather-aware forecasting, live meter/market APIs, multi-user roles, activate upstream ATLAS routines"], { w: 12 });
+s = base("Challenges and future improvements"); bullets(s, ["Upstream framework has no energy roles: ATLAS installed officially, specialists custom to its standard", "Free hosting tiers lack persistent storage and sleep; Railway blocks SMTP on its lower plans, so email uses the Brevo HTTPS API", "Future: PostgreSQL, weather-aware forecasting, live meter/market APIs, multi-user roles, activate upstream ATLAS routines"], { w: 12 });
 // 16 conclusion
 s = pres.addSlide(); n++; s.background = { color: DK };
 s.addText("Conclusion", { x: 0.8, y: 1.0, w: 11.5, h: 1, fontFace: F.h, fontSize: 40, bold: true, color: WH, margin: 0, isTextBox: true });
