@@ -39,3 +39,11 @@ https://console.anthropic.com → API keys (billing/credits required; a Claude c
 * Three daily e-mails on three different days (daily 18:00 Riga). Save screenshots/forwards in `docs/evidence/`. **Do not fabricate.**
 * Lecturer's view link to the Sheet; test login for the lecturer (send privately, not in the README).
 * Screenshots of the live app → put PNGs in `docs/screenshots/` and run `python scripts/build_pptx.py`.
+
+## Free Google Sheets option (no Google Cloud, no card): Apps Script
+1. Create a Google Sheet. Open **Extensions → Apps Script**.
+2. Delete the sample code and paste all of `docs/apps_script_ledger.gs`. Replace `PASTE_A_LONG_RANDOM_SECRET_HERE` with a long random secret you invent (20+ characters).
+3. Click **Deploy → New deployment → gear icon → Web app**. Execute as **Me**, who has access **Anyone**. Click **Deploy**, authorise when asked (Advanced → Go to project → Allow), and copy the **Web app URL** (ends in `/exec`).
+4. In Railway → service → Variables, set `SHEET_WEBHOOK_URL` (that URL) and `SHEET_WEBHOOK_TOKEN` (the same secret).
+5. In the dashboard open **System → Sync ledger now**, then **Verify sheet matches database**.
+The secret in the script and in Railway must match; without it the web app refuses every request.

@@ -1,4 +1,7 @@
-"""Google Sheets ledger mirror (service account). The database is the source of truth.
+"""Google Sheets ledger mirror. The database is the source of truth.
+
+Two modes (no card needed for the first): (1) Apps Script web app on the Sheet: set SHEET_WEBHOOK_URL + SHEET_WEBHOOK_TOKEN;
+(2) Google service account: set SHEET_ID + GOOGLE_SERVICE_ACCOUNT_JSON.
 
 Idempotent: the full ledger is rewritten from the DB (keyed by Task ID), so duplicate rows are impossible and
 status changes appear on the next sync. A content hash skips writes when nothing changed. Retries with back-off.
@@ -11,8 +14,26 @@ COLUMNS = ["Task ID", "Timestamp", "Assigned By", "Agent Name", "Task Descriptio
            "Task Title", "Deadline", "Start Time", "Parent Task ID", "Blocked Reason", "Last Updated", "KPI Summary"]
 
 
+def mode():
+    if config.env("SHEET_WEBHOOK_URL") and config.env("SHEET_WEBHOOK_TOKEN"): return "webhook"
+    if config.env("SHEET_ID") and config.env("GOOGLE_SERVICE_ACCOUNT_JSON"): return "service_account"
+    return ""
+
+
 def configured():
-    return bool(config.env("SHEET_ID") and config.env("GOOGLE_SERVICE_ACCOUNT_JSON"))
+    return bool(mode())
+
+
+def _post(payload):
+    """POST JSON to the Apps Script web app (it answers via a redirect, which urllib follows)."""
+    import urllib.request
+    body = json.dumps({**payload, "token": config.env("SHEET_WEBHOOK_TOKEN")}).encode()
+    req = urllib.request.Request(config.env("SHEET_WEBHOOK_URL"), data=body, headers={"Content-Type": "text/plain;charset=utf-8"}, method="POST")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        d = json.loads(r.read().decode())
+    if not d.get("ok"):
+        raise RuntimeError(d.get("error", "webhook refused the request"))
+    return d
 
 
 def ledger_rows():
@@ -39,7 +60,7 @@ def _client():
 def sync(force=False, retries=3):
     """Returns (ok, message). Writes a sync_logs row either way."""
     if not configured():
-        return False, "Not configured (set SHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON)"
+        return False, "Not configured (set SHEET_WEBHOOK_URL + SHEET_WEBHOOK_TOKEN, or SHEET_ID + GOOGLE_SERVICE_ACCOUNT_JSON)"
     rows = ledger_rows()
     digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
     if not force and db.setting("sheet_hash") == digest:
@@ -47,13 +68,16 @@ def sync(force=False, retries=3):
     err = None
     for attempt in range(1, retries + 1):
         try:
-            sh = _client().open_by_key(config.env("SHEET_ID"))
-            try: ws = sh.worksheet(WS_TITLE)
-            except Exception: ws = sh.add_worksheet(WS_TITLE, rows=max(1000, len(rows) + 100), cols=len(COLUMNS))
-            if ws.row_count < len(rows) + 50: ws.resize(rows=len(rows) + 200)
-            ws.clear()
-            ws.update(range_name="A1", values=rows, value_input_option="RAW")
-            ws.freeze(rows=1)
+            if mode() == "webhook":
+                _post({"action": "write", "rows": rows})
+            else:
+                sh = _client().open_by_key(config.env("SHEET_ID"))
+                try: ws = sh.worksheet(WS_TITLE)
+                except Exception: ws = sh.add_worksheet(WS_TITLE, rows=max(1000, len(rows) + 100), cols=len(COLUMNS))
+                if ws.row_count < len(rows) + 50: ws.resize(rows=len(rows) + 200)
+                ws.clear()
+                ws.update(range_name="A1", values=rows, value_input_option="RAW")
+                ws.freeze(rows=1)
             db.setting("sheet_hash", value=digest)
             db.ex("INSERT INTO sync_logs(target,ts,status,rows_written,detail) VALUES('google_sheets',?,?,?,?)", (db.now(), "ok", len(rows) - 1, f"attempt {attempt}"))
             return True, f"Synced {len(rows) - 1} tasks at {db.now()}"
@@ -68,8 +92,11 @@ def verify():
     """Read back the ledger and compare Task IDs with the DB (used by the System page / acceptance test)."""
     if not configured(): return False, "Not configured"
     try:
-        ws = _client().open_by_key(config.env("SHEET_ID")).worksheet(WS_TITLE)
-        sheet_ids = [r[0] for r in ws.get_all_values()[1:] if r and r[0]]
+        if mode() == "webhook":
+            sheet_ids = _post({"action": "read"}).get("ids", [])
+        else:
+            ws = _client().open_by_key(config.env("SHEET_ID")).worksheet(WS_TITLE)
+            sheet_ids = [r[0] for r in ws.get_all_values()[1:] if r and r[0]]
         db_ids = [t["id"] for t in tasks.all_tasks()]
         return sorted(sheet_ids) == sorted(db_ids), f"sheet rows={len(sheet_ids)}, database tasks={len(db_ids)}, duplicates={len(sheet_ids) - len(set(sheet_ids))}"
     except Exception as e:

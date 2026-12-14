@@ -1,6 +1,6 @@
 import os, sys, pathlib, pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "SHEET_ID", "GOOGLE_SERVICE_ACCOUNT_JSON", "SMTP_USER", "SMTP_PASSWORD", "BOSS_EMAIL"):
+for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "SHEET_ID", "GOOGLE_SERVICE_ACCOUNT_JSON", "SHEET_WEBHOOK_URL", "SHEET_WEBHOOK_TOKEN", "SMTP_USER", "SMTP_PASSWORD", "BOSS_EMAIL"):
     os.environ.pop(k, None)
 os.environ["LLM_PROVIDER"] = "none"
 
